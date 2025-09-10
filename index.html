@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart E-commerce Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #14b8a6; /* Teal */
+            --secondary-color: #f97316; /* Orange */
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 0.75rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-bar {
+            position: relative;
+            display: none;
+        }
+
+        .search-bar.show {
+            display: block;
+        }
+
+        .search-bar input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            width: 300px;
+            font-size: 0.9rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 73px;
+            width: 250px;
+            height: calc(100vh - 73px);
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            z-index: 900;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: var(--bg-secondary);
+            color: var(--primary-color);
+        }
+
+        .sidebar-icon {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 0;
+            margin-top: 73px;
+            padding: 2rem;
+            min-height: calc(100vh - 73px);
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.shifted {
+            margin-left: 250px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f766e;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-orange {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background: #ea580c;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        /* Grid System */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        /* Landing Page Styles */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .features {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--text-primary);
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+        }
+
+        /* Auth Page Styles */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        }
+
+        .auth-card {
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .form-group input {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Dashboard Styles */
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--text-secondary);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+        }
+
+        /* Product Grid */
+        .product-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-title {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .product-stock {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Orders Table */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .orders-table th,
+        .orders-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .orders-table th {
+            background: var(--bg-secondary);
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-shipped {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-refunded {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            height: 600px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: var(--bg-secondary);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .chat-input {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary-color);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .search-bar {
+                display: block !important;
+            }
+
+            .sidebar {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 250px;
+            }
+
+            .hero h1 {
+                font-size: 4rem;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .hero {
+                padding: 2rem 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .orders-table {
+                font-size: 0.9rem;
+            }
+
+            .orders-table th,
+            .orders-table td {
+                padding: 0.5rem;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+        }
+
+        .menu-toggle {
+            display: block;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        @media (min-width: 768px) {
+            .menu-toggle {
+                display: none;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="logo">SmartHub</a>
+        <div class="nav-actions">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <div class="search-bar">
+                <input type="text" placeholder="Search products, orders...">
+                <span class="search-icon">🔍</span>
+            </div>
+            <div class="profile-avatar" onclick="toggleProfileMenu()">JD</div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a href="#" class="sidebar-item active" onclick="showPage('landing')">
+            <span class="sidebar-icon">🏠</span>
+            <span>Home</span>
+        </a>
+        <a href="#" class="sidebar-item" onclick="showPage('dashboard')">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="sidebar-item" onclick="showPage('products')">
+            <span class="sidebar-icon">📦</span>
+            <span>Products</span>
+        </a>
+        <a href="#" class="sidebar-item" onclick="showPage('orders')">
+            <span class="sidebar-icon">📋</span>
+            <span>Orders</span>
+        </a>
+        <a href="#" class="sidebar-item" onclick="showPage('analytics')">
+            <span class="sidebar-icon">📈</span>
+            <span>Analytics</span>
+        </a>
+        <a href="#" class="sidebar-item" onclick="showPage('chat')">
+            <span class="sidebar-icon">💬</span>
+            <span>AI Chat</span>
+        </a>
+        <a href="#" class="sidebar-item" onclick="showPage('auth')">
+            <span class="sidebar-icon">👤</span>
+            <span>Login</span>
+        </a>
+    </aside>
+
+    <!-- Landing Page -->
+    <div id="landing" class="page active">
+        <section class="hero">
+            <h1>AI-Powered E-commerce for Smart Sellers</h1>
+            <p>Transform your online store with intelligent automation, AI-generated content, and powerful analytics. Sell smarter, not harder.</p>
+            <div class="hero-actions">
+                <button class="btn btn-primary" onclick="showPage('dashboard')">
+                    🚀 Get Started
+                </button>
+                <button class="btn btn-secondary" onclick="showPage('products')">
+                    ▶️ Try Demo
+                </button>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2>Powerful Features</h2>
+            <div class="grid grid-4">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Product Descriptions</h3>
+                    <p>Generate compelling, SEO-optimized product descriptions automatically using advanced AI technology.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">💬</div>
+                    <h3>Smart Chat Support</h3>
+                    <p>24/7 AI-powered customer support that learns from your product catalog and sales history.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">✨</div>
+                    <h3>Image Enhancement</h3>
+                    <p>Automatically enhance product images with AI to make them more appealing and professional.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">📊</div>
+                    <h3>Smart Analytics</h3>
+                    <p>Get AI-driven insights about your sales performance, customer behavior, and growth opportunities.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Authentication Page -->
+    <div id="auth" class="page">
+        <div class="auth-container">
+            <div class="card auth-card">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h1 class="logo" style="font-size: 2rem;">SmartHub</h1>
+                    <p style="color: var(--text-secondary);">Sign in to your account</p>
+                </div>
+                <form class="auth-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;" onclick="showPage('dashboard')">
+                        Sign In
+                    </button>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <a href="#" style="color: var(--primary-color); text-decoration: none;">Don't have an account? Sign up</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboard" class="page">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's what's happening with your store today.</p>
+            </div>
+
+            <div class="grid grid-4">
+                <div class="card stat-card slide-up">
+                    <div class="stat-number">$12,426</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="chart-placeholder" style="height: 60px;">📈 +14% from last week</div>
+                </div>
+                <div class="card stat-card slide-up">
+                    <div class="stat-number">347</div>
+                    <div class="stat-label">Orders</div>
+                    <div class="chart-placeholder" style="height: 60px;">📦 23 pending</div>
+                </div>
+                <div class="card stat-card slide-up">
+                    <div class="stat-number">1,204</div>
+                    <div class="stat-label">Customers</div>
+                    <div class="chart-placeholder" style="height: 60px;">👥 +8% growth</div>
+                </div>
+                <div class="card stat-card slide-up">
+                    <div class="stat-number">4.8</div>
+                    <div class="stat-label">Avg Rating</div>
+                    <div class="chart-placeholder" style="height: 60px;">⭐ 98% satisfaction</div>
+                </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-top: 2rem;">
+                <div class="card">
+                    <h3>🎯 AI Insights</h3>
+                    <p style="color: var(--text-secondary); margin: 1rem 0;">Your best-selling product this week is the Wireless Headphones with 47 units sold. Consider increasing inventory.</p>
+                    <div class="chart-placeholder">Mini Sales Chart</div>
+                </div>
+                <div class="card">
+                    <h3>⚡ Quick Actions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="openAddProductModal()">
+                            ➕ Add New Product
+                        </button>
+                        <button class="btn btn-secondary" onclick="showPage('products')">
+                            ✨ Enhance Images
+                        </button>
+                        <button class="btn btn-orange">
+                            📝 Generate Marketing Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <h3>🚨 Inventory Alerts</h3>
+                <div style="margin-top: 1rem;">
+                    <div style="padding: 0.75rem; background: #fef3c7; border-radius: var(--radius); margin-bottom: 0.5rem;">
+                        <strong>Low Stock:</strong> Smartphone Case (5 units left)
+                    </div>
+                    <div style="padding: 0.75rem; background: #fee2e2; border-radius: var(--radius);">
+                        <strong>Out of Stock:</strong> Gaming Mouse (Restock needed)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Page -->
+    <div id="products" class="page">
+        <div class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <h1>Products</h1>
+                    <p style="color: var(--text-secondary);">Manage your product catalog with AI-powered tools</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddProductModal()">
+                    ➕ Add Product
+                </button>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="product-card">
+                    <div class="product-image">📱 Smartphone</div>
+                    <div class="product-info">
+                        <div class="product-title">iPhone 15 Pro</div>
+                        <div class="product-price">$1,299.00</div>
+                        <div class="product-stock">Stock: 8 units</div>
+                        <div class="toggle">
+                            <span>AI Enhanced</span>
+                            <div class="toggle-switch" onclick="toggleSwitch(this)">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">⌚ Watch</div>
+                    <div class="product-info">
+                        <div class="product-title">Smart Watch</div>
+                        <div class="product-price">$299.99</div>
+                        <div class="product-stock">Stock: 15 units</div>
+                        <div class="toggle">
+                            <span>AI Enhanced</span>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">📷 Camera</div>
+                    <div class="product-info">
+                        <div class="product-title">Digital Camera</div>
+                        <div class="product-price">$899.00</div>
+                        <div class="product-stock">Stock: 6 units</div>
+                        <div class="toggle">
+                            <span>AI Enhanced</span>
+                            <div class="toggle-switch" onclick="toggleSwitch(this)">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">🖱️ Mouse</div>
+                    <div class="product-info">
+                        <div class="product-title">Gaming Mouse</div>
+                        <div class="product-price">$79.99</div>
+                        <div class="product-stock" style="color: #dc2626;">Out of Stock</div>
+                        <div class="toggle">
+                            <span>AI Enhanced</span>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Page -->
+    <div id="orders" class="page">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h1>Orders</h1>
+                <p>Track and manage all your customer orders</p>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+                    <h3>Recent Orders</h3>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Filter</button>
+                        <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Export</button>
+                    </div>
+                </div>
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#ORD-001</td>
+                            <td>John Smith</td>
+                            <td>iPhone 15 Pro</td>
+                            <td><span class="status-badge status-delivered">Delivered</span></td>
+                            <td>$999.00</td>
+                            <td>Sep 8, 2025</td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-002</td>
+                            <td>Sarah Johnson</td>
+                            <td>Wireless Headphones</td>
+                            <td><span class="status-badge status-shipped">Shipped</span></td>
+                            <td>$199.99</td>
+                            <td>Sep 9, 2025</td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-003</td>
+                            <td>Mike Chen</td>
+                            <td>MacBook Air</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>$1,299.00</td>
+                            <td>Sep 10, 2025</td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-004</td>
+                            <td>Emily Davis</td>
+                            <td>Smart Watch</td>
+                            <td><span class="status-badge status-delivered">Delivered</span></td>
+                            <td>$299.99</td>
+                            <td>Sep 7, 2025</td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-005</td>
+                            <td>David Wilson</td>
+                            <td>Digital Camera</td>
+                            <td><span class="status-badge status-refunded">Refunded</span></td>
+                            <td>$899.00</td>
+                            <td>Sep 6, 2025</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-4" style="margin-top: 2rem;">
+                <div class="card stat-card">
+                    <div class="stat-number">23</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number">156</div>
+                    <div class="stat-label">Shipped Orders</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number">324</div>
+                    <div class="stat-label">Delivered Orders</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Refunded Orders</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Page -->
+    <div id="analytics" class="page">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h1>Analytics</h1>
+                <p>AI-powered insights to grow your business</p>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3>📈 Sales Overview</h3>
+                    <div class="chart-placeholder">
+                        Revenue Chart: $45K this month (+18% vs last month)
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>👥 Customer Analytics</h3>
+                    <div class="chart-placeholder">
+                        Customer Growth: 1,204 total (+127 this month)
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <h3>🤖 AI Insights</h3>
+                <div style="margin-top: 1rem;">
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius); margin-bottom: 1rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">📊 Sales Performance</h4>
+                        <p>Your sales have increased by 14% compared to last week. The Wireless Headphones are your top performer, accounting for 23% of total revenue.</p>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius); margin-bottom: 1rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">🎯 Customer Behavior</h4>
+                        <p>Most customers purchase between 2-4 PM on weekdays. Consider running targeted promotions during these peak hours.</p>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">💡 Growth Opportunities</h4>
+                        <p>Based on customer search patterns, consider adding more smartphone accessories to your catalog. There's high demand but limited supply in your current offerings.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-3" style="margin-top: 2rem;">
+                <div class="card">
+                    <h4>🏆 Top Products</h4>
+                    <div style="margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+                            <span>Wireless Headphones</span>
+                            <span style="color: var(--primary-color);">47 sold</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+                            <span>iPhone 15 Pro</span>
+                            <span style="color: var(--primary-color);">32 sold</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                            <span>Smart Watch</span>
+                            <span style="color: var(--primary-color);">28 sold</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>🌍 Traffic Sources</h4>
+                    <div class="chart-placeholder">
+                        Organic Search: 45%<br>
+                        Direct: 30%<br>
+                        Social Media: 25%
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>💰 Revenue Breakdown</h4>
+                    <div class="chart-placeholder">
+                        Electronics: 68%<br>
+                        Accessories: 22%<br>
+                        Other: 10%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Page -->
+    <div id="chat" class="page">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h1>AI Customer Support</h1>
+                <p>24/7 intelligent chat support trained on your product catalog</p>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-header">
+                    🤖 SmartHub AI Assistant - Ready to help your customers
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        Hello! I'm your AI customer support assistant. I can help customers with product information, order tracking, and recommendations based on your catalog.
+                    </div>
+                    <div class="message user">
+                        Can you tell me about the iPhone 15 Pro?
+                    </div>
+                    <div class="message ai">
+                        The iPhone 15 Pro is one of our premium smartphones, priced at $999.00. It features advanced camera technology, powerful performance, and comes in multiple colors. We currently have 25 units in stock. Would you like me to add it to your cart or provide more details?
+                        <div style="margin-top: 0.5rem;">
+                            <button class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="message user">
+                        What accessories do you recommend?
+                    </div>
+                    <div class="message ai">
+                        Based on your interest in the iPhone 15 Pro, I'd recommend:
+                        <br><br>
+                        • Wireless Headphones ($199.99) - Perfect for calls and music
+                        • Smart Watch ($299.99) - Great companion device
+                        <br><br>
+                        Many customers who bought the iPhone also purchased these items. Would you like to see more details about any of these?
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" placeholder="Type a customer message to test AI responses..." id="chatInput">
+                    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Product</h2>
+                <button class="close-btn" onclick="closeAddProductModal()">&times;</button>
+            </div>
+            <form class="auth-form">
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="file" accept="image/*" style="padding: 0.5rem;">
+                    <small style="color: var(--text-secondary);">AI will automatically enhance your image</small>
+                </div>
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" placeholder="Enter product name" id="productName">
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" placeholder="0.00" step="0.01" id="productPrice">
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" placeholder="0" id="productStock">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select style="padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius);">
+                        <option>Electronics</option>
+                        <option>Accessories</option>
+                        <option>Clothing</option>
+                        <option>Home & Garden</option>
+                    </select>
+                </div>
+                <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius); margin: 1rem 0; border-left: 4px solid var(--primary-color);">
+                    <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">🤖 AI Will Generate:</h4>
+                    <ul style="color: var(--text-secondary); font-size: 0.9rem;">
+                        <li>✅ SEO-optimized product description</li>
+                        <li>✅ Social media captions</li>
+                        <li>✅ Relevant keywords</li>
+                        <li>✅ Enhanced product images</li>
+                    </ul>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddProductModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Add Product with AI</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let currentPage = 'landing';
+        let sidebarOpen = window.innerWidth >= 768;
+
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find and activate the corresponding sidebar item
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            sidebarItems.forEach(item => {
+                const onclick = item.getAttribute('onclick');
+                if (onclick && onclick.includes(pageId)) {
+                    item.classList.add('active');
+                }
+            });
+            
+            currentPage = pageId;
+            
+            // Show/hide navbar elements based on page
+            const searchBar = document.querySelector('.search-bar');
+            const profileAvatar = document.querySelector('.profile-avatar');
+            
+            if (pageId === 'landing' || pageId === 'auth') {
+                searchBar.classList.remove('show');
+                profileAvatar.style.display = 'none';
+            } else {
+                searchBar.classList.add('show');
+                profileAvatar.style.display = 'flex';
+            }
+        }
+
+        // Sidebar functionality
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            sidebar.classList.toggle('open');
+            mainContent.classList.toggle('shifted');
+            sidebarOpen = !sidebarOpen;
+        }
+
+        // Profile menu (placeholder)
+        function toggleProfileMenu() {
+            alert('Profile menu would appear here');
+        }
+
+        // Modal functionality
+        function openAddProductModal() {
+            document.getElementById('addProductModal').classList.add('active');
+        }
+
+        function closeAddProductModal() {
+            document.getElementById('addProductModal').classList.remove('active');
+        }
+
+        // Toggle switch functionality
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatMessages = document.getElementById('chatMessages');
+                
+                // Add user message
+                const userMessage = document.createElement('div');
+                userMessage.className = 'message user';
+                userMessage.textContent = message;
+                chatMessages.appendChild(userMessage);
+                
+                // Clear input
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'message ai';
+                    aiMessage.innerHTML = generateAIResponse(message);
+                    chatMessages.appendChild(aiMessage);
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1000);
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Generate AI responses
+        function generateAIResponse(userMessage) {
+            const responses = [
+                "I'd be happy to help you with that! Let me check our current inventory and provide you with the best options.",
+                "Based on our product catalog, I can recommend several items that match what you're looking for. Would you like me to show you the details?",
+                "Great question! Our AI system has analyzed customer preferences and I can suggest the most popular items in that category.",
+                "I can help you track that order. Let me pull up the latest shipping information for you.",
+                "That's one of our best-selling products! It's currently in stock and we offer free shipping on orders over $50."
+            ];
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        // Handle Enter key in chat
+        document.getElementById('chatInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Handle form submissions
+        document.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Handle auth form
+            if (e.target.closest('#auth')) {
+                showPage('dashboard');
+                return;
+            }
+            
+            // Handle add product form
+            if (e.target.closest('#addProductModal')) {
+                closeAddProductModal();
+                alert('Product added successfully with AI enhancements!');
+                return;
+            }
+        });
+
+        // Responsive sidebar handling
+        function handleResize() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            if (window.innerWidth >= 768) {
+                sidebar.classList.add('open');
+                mainContent.classList.add('shifted');
+                sidebarOpen = true;
+            } else {
+                sidebar.classList.remove('open');
+                mainContent.classList.remove('shifted');
+                sidebarOpen = false;
+            }
+        }
+
+        // Initialize
+        window.addEventListener('resize', handleResize);
+        handleResize();
+        
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // Add some entrance animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate feature cards
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe elements for animation
+            document.querySelectorAll('.feature-card, .card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+        });
+
+        // Sample data for demo purposes
+        const sampleProducts = [
+            { name: 'iPhone 15 Pro', price: 999.00, stock: 25, image: '📱' },
+            { name: 'Wireless Headphones', price: 199.99, stock: 12, image: '🎧' },
+            { name: 'MacBook Air', price: 1299.00, stock: 8, image: '💻' },
+            { name: 'Smart Watch', price: 299.99, stock: 15, image: '⌚' },
+            { name: 'Digital Camera', price: 899.00, stock: 6, image: '📷' },
+            { name: 'Gaming Mouse', price: 79.99, stock: 0, image: '🖱️' }
+        ];
+
+        // Initialize the app
+        showPage('landing');
+    </script>
+</body>
+</html>999.00</div>
+                        <div class="product-stock">Stock: 25 units</div>
+                        <div class="toggle">
+                            <span>AI Enhanced</span>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">🎧 Headphones</div>
+                    <div class="product-info">
+                        <div class="product-title">Wireless Headphones</div>
+                        <div class="product-price">$199.99</div>
+                        <div class="product-stock">Stock: 12 units</div>
+                        <div class="toggle">
+                            <span>AI Enhanced</span>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">💻 Laptop</div>
+                    <div class="product-info">
+                        <div class="product-title">MacBook Air</div>
+                        <div class="product-price">$
